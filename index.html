@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="REWE – Ihr Lebensmittelhändler für Obst, Gemüse, Fleisch, Backwaren, Getränke und mehr. Frische Qualität, beste Preise.">
+  <title>REWE – Gut und günstig</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Karla:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Playfair+Display+SC:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ─── CSS VARIABLES ─────────────────────────────────────────── */
+    :root {
+      --color-rewe-red:      #E2001A;
+      --color-rewe-red-dark: #B8001A;
+      --color-rewe-red-pale: #FFF0F1;
+      --color-cream:         #FAF8F4;
+      --color-off-white:     #F3F0EB;
+      --color-border:        #E5E0D8;
+      --color-ink:           #1A1612;
+      --color-body:          #3D3530;
+      --color-muted:         #6B6259;
+      --color-gold:          #C8902A;
+      --color-fresh-green:   #2E7D32;
+      --color-white:         #FFFFFF;
+      --color-nav-shadow:    rgba(26,22,18,0.08);
+      --color-focus-ring:    #E2001A;
+
+      --font-display: 'Playfair Display SC', Georgia, serif;
+      --font-body:    'Karla', system-ui, sans-serif;
+
+      --nav-height: 72px;
+      --section-pad: clamp(3rem, 6vw, 5.5rem);
+      --container: 1280px;
+      --radius: 12px;
+      --radius-sm: 8px;
+
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --z-nav: 30;
+      --z-overlay: 50;
+    }
+
+    /* ─── RESET ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-body);
+      background: var(--color-cream);
+      color: var(--color-body);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    /* hero is full-screen and starts at 0, nav floats over it */
+    main > .hero { margin-top: calc(-1 * var(--nav-height)); }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    ul, ol { list-style: none; }
+    input, button { font-family: inherit; }
+
+    /* ─── ACCESSIBILITY ──────────────────────────────────────────── */
+    .skip-link {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 9999;
+      padding: 0.75rem 1.25rem;
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      transform: translateY(-150%);
+      transition: transform 200ms;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-focus-ring);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ─── TYPOGRAPHY ─────────────────────────────────────────────── */
+    h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 5rem); line-height: 1.1; color: var(--color-ink); }
+    h2 { font-family: var(--font-display); font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.2; color: var(--color-ink); }
+    h3 { font-family: var(--font-body); font-size: 1.125rem; font-weight: 700; color: var(--color-ink); }
+    p { font-size: 1rem; line-height: 1.7; }
+
+    /* ─── CONTAINER ──────────────────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+    }
+
+    /* ─── REVEAL ANIMATIONS ──────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 420ms var(--ease-out-expo), transform 420ms var(--ease-out-expo);
+    }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 80ms; }
+    .reveal-delay-2 { transition-delay: 160ms; }
+    .reveal-delay-3 { transition-delay: 240ms; }
+    .reveal-delay-4 { transition-delay: 320ms; }
+    .reveal-delay-5 { transition-delay: 400ms; }
+
+    /* ─── DIAGONAL STRIPE DIVIDER ────────────────────────────────── */
+    .stripe-divider {
+      position: relative;
+      height: 10px;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .stripe-divider::after {
+      content: '';
+      position: absolute;
+      left: -5%;
+      top: 50%;
+      width: 110%;
+      height: 6px;
+      background: var(--color-rewe-red);
+      transform: rotate(-1.5deg) translateY(-50%);
+      transform-origin: left center;
+    }
+
+    /* ─── NAVIGATION ─────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: var(--z-nav);
+      height: var(--nav-height);
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: height 280ms ease-out, background 280ms ease-out, box-shadow 280ms ease-out, border-color 280ms;
+    }
+    .nav.nav--scrolled {
+      height: 56px;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 20px var(--color-nav-shadow);
+      border-bottom-color: var(--color-border);
+    }
+    /* Nav text white when transparent, dark when scrolled */
+    .nav:not(.nav--scrolled) .nav__logo-text,
+    .nav:not(.nav--scrolled) .nav__link,
+    .nav:not(.nav--scrolled) .nav__cart { color: var(--color-white); }
+    .nav:not(.nav--scrolled) .nav__search-input { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: var(--color-white); }
+    .nav:not(.nav--scrolled) .nav__search-input::placeholder { color: rgba(255,255,255,0.55); }
+    .nav:not(.nav--scrolled) .nav__search-icon { color: rgba(255,255,255,0.55); }
+    .nav:not(.nav--scrolled) .nav__hamburger { color: var(--color-white); }
+    .nav:not(.nav--scrolled) .nav__link:hover { background: rgba(255,255,255,0.12); color: var(--color-white); }
+    .nav__inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    .nav__logo {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .nav__logo-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--color-rewe-red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav__logo-text {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.02em;
+    }
+    .nav__search {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+    }
+    .nav__search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 1rem 0 3rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: 99px;
+      background: var(--color-off-white);
+      font-size: 0.9375rem;
+      color: var(--color-body);
+      transition: border-color 200ms, background 200ms;
+    }
+    .nav__search-input::placeholder { color: var(--color-muted); }
+    .nav__search-input:focus {
+      outline: none;
+      border-color: var(--color-rewe-red);
+      background: var(--color-white);
+    }
+    .nav__search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-muted);
+      pointer-events: none;
+    }
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: auto;
+    }
+    .nav__link {
+      padding: 0.5rem 0.875rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-body);
+      border-radius: var(--radius-sm);
+      transition: color 180ms, background 180ms;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .nav__link:hover { color: var(--color-rewe-red); background: var(--color-rewe-red-pale); }
+    .nav__cart {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: var(--color-ink);
+      transition: background 180ms, color 180ms;
+      cursor: pointer;
+    }
+    .nav__cart:hover { background: var(--color-rewe-red-pale); color: var(--color-rewe-red); }
+    .nav__cart-badge {
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 18px; height: 18px;
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 200ms var(--ease-spring);
+      display: none;
+    }
+    .nav__cart-badge.visible { display: flex; }
+    .nav__hamburger {
+      display: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--color-ink);
+      transition: background 180ms;
+      cursor: pointer;
+    }
+    .nav__hamburger:hover { background: var(--color-off-white); }
+
+    /* Mobile Nav Overlay */
+    .nav__mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-overlay);
+      background: rgba(26,22,18,0.5);
+    }
+    .nav__mobile-overlay.open { display: block; }
+    .nav__mobile-menu {
+      position: absolute;
+      top: 0; right: 0;
+      width: min(320px, 90vw);
+      height: 100%;
+      background: var(--color-white);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transform: translateX(100%);
+      transition: transform 300ms var(--ease-out-expo);
+    }
+    .nav__mobile-overlay.open .nav__mobile-menu { transform: translateX(0); }
+    .nav__mobile-close {
+      align-self: flex-end;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--color-body);
+      transition: background 180ms;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    .nav__mobile-close:hover { background: var(--color-off-white); }
+    .nav__mobile-link {
+      display: block;
+      padding: 0.875rem 1rem;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--color-body);
+      border-radius: var(--radius-sm);
+      transition: color 180ms, background 180ms;
+      cursor: pointer;
+    }
+    .nav__mobile-link:hover { color: var(--color-rewe-red); background: var(--color-rewe-red-pale); }
+
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 560px;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    #hero-canvas-mount {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .hero__gradient-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        #000 0%,
+        rgba(0,0,0,0.72) 35%,
+        rgba(0,0,0,0.1) 70%,
+        transparent 100%
+      );
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hero__content {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 1.5rem clamp(3.5rem, 8vh, 6rem);
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      animation: hero-fade-in 1s 400ms var(--ease-out-expo) both;
+    }
+    @keyframes hero-fade-in {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero__eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-rewe-red);
+      margin-bottom: 1.25rem;
+      opacity: 0.9;
+    }
+    .hero__headline {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--color-white);
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    .hero__sub {
+      font-size: clamp(0.9375rem, 1.5vw, 1.0625rem);
+      line-height: 1.7;
+      color: rgba(255,255,255,0.65);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero__cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.75rem;
+      min-height: 52px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 99px;
+      transition: transform 180ms var(--ease-out-expo), box-shadow 180ms, background 180ms;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+    .btn--primary {
+      background: var(--color-white);
+      color: var(--color-rewe-red);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .btn--primary:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.22); }
+    .btn--outline {
+      background: transparent;
+      color: var(--color-white);
+      border: 2px solid rgba(255,255,255,0.4);
+      backdrop-filter: blur(4px);
+    }
+    .btn--outline:hover { border-color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.08); }
+    .btn--red {
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+      box-shadow: 0 4px 16px rgba(226,0,26,0.3);
+    }
+    .btn--red:hover {
+      background: var(--color-rewe-red-dark);
+      box-shadow: 0 8px 28px rgba(226,0,26,0.4);
+    }
+    .btn--sm {
+      padding: 0.625rem 1.25rem;
+      min-height: 44px;
+      font-size: 0.9rem;
+    }
+
+    @keyframes fade-in { to { opacity: 1; } }
+
+    /* ─── SECTION HEADERS ────────────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .section-header__link {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-rewe-red);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      white-space: nowrap;
+      transition: gap 180ms;
+    }
+    .section-header__link:hover { gap: 0.625rem; }
+
+    /* ─── CATEGORIES ─────────────────────────────────────────────── */
+    .categories { padding: var(--section-pad) 0; }
+    .categories__grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1rem;
+    }
+    .cat-card {
+      background: var(--color-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.875rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 220ms var(--ease-out-expo), box-shadow 220ms, border-color 220ms;
+    }
+    .cat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(226,0,26,0.1);
+      border-color: var(--color-rewe-red);
+    }
+    .cat-card--large { grid-column: span 2; padding: 2rem 1.5rem; }
+    .cat-card__icon {
+      width: 56px; height: 56px;
+      background: var(--color-rewe-red-pale);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-rewe-red);
+      flex-shrink: 0;
+      transition: background 220ms, color 220ms;
+    }
+    .cat-card:hover .cat-card__icon {
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+    }
+    .cat-card--large .cat-card__icon { width: 72px; height: 72px; }
+    .cat-card__name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-body);
+    }
+    .cat-card--large .cat-card__name { font-size: 1rem; }
+    .cat-card--highlight {
+      background: var(--color-rewe-red-pale);
+      border-color: rgba(226,0,26,0.2);
+    }
+    .cat-card--highlight .cat-card__icon {
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+    }
+
+    /* ─── DEALS ──────────────────────────────────────────────────── */
+    .deals { padding: var(--section-pad) 0; background: var(--color-off-white); }
+    .deals__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+    .deal-card {
+      background: var(--color-white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid var(--color-border);
+      transition: transform 220ms var(--ease-out-expo), box-shadow 220ms;
+    }
+    .deal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(26,22,18,0.1);
+    }
+    .deal-card__img-wrap {
+      position: relative;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: var(--color-off-white);
+    }
+    .deal-card__img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 400ms var(--ease-out-expo);
+    }
+    .deal-card:hover .deal-card__img { transform: scale(1.04); }
+    .deal-card__badge {
+      position: absolute;
+      top: 0.875rem;
+      right: 0.875rem;
+      width: 58px; height: 58px;
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      transform: rotate(-8deg);
+      animation: badge-pop 350ms var(--ease-spring) both;
+    }
+    @keyframes badge-pop {
+      from { transform: rotate(-8deg) scale(0); }
+      to   { transform: rotate(-8deg) scale(1); }
+    }
+    .deal-card__badge-pct { font-size: 1rem; }
+    .deal-card__body { padding: 1.125rem; flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+    .deal-card__category {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-muted);
+    }
+    .deal-card__name { font-size: 0.9375rem; font-weight: 700; color: var(--color-ink); line-height: 1.35; }
+    .deal-card__weight { font-size: 0.8125rem; color: var(--color-muted); }
+    .deal-card__prices {
+      display: flex;
+      align-items: baseline;
+      gap: 0.625rem;
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+    .deal-card__old-price {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      text-decoration: line-through;
+    }
+    .deal-card__new-price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-rewe-red);
+    }
+    .deal-card__footer { padding: 0 1.125rem 1.125rem; }
+    .add-to-cart {
+      width: 100%;
+      min-height: 44px;
+      background: var(--color-rewe-red);
+      color: var(--color-white);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 180ms, transform 180ms;
+    }
+    .add-to-cart:hover { background: var(--color-rewe-red-dark); }
+    .add-to-cart:active { transform: scale(0.98); }
+
+    /* Deal card placeholder images */
+    .deal-card__img-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    /* ─── SERVICES ───────────────────────────────────────────────── */
+    .services { padding: var(--section-pad) 0; }
+    .services__grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+    .service-card {
+      background: var(--color-white);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: border-color 220ms, box-shadow 220ms;
+      cursor: pointer;
+    }
+    .service-card:hover {
+      border-color: var(--color-rewe-red);
+      box-shadow: 0 8px 32px rgba(226,0,26,0.08);
+    }
+    .service-card--center {
+      background: var(--color-rewe-red);
+      border-color: transparent;
+      color: var(--color-white);
+    }
+    .service-card--center:hover { border-color: transparent; box-shadow: 0 12px 40px rgba(226,0,26,0.35); }
+    .service-card__icon {
+      width: 60px; height: 60px;
+      border-radius: var(--radius-sm);
+      background: var(--color-rewe-red-pale);
+      color: var(--color-rewe-red);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .service-card--center .service-card__icon {
+      background: rgba(255,255,255,0.2);
+      color: var(--color-white);
+    }
+    .service-card__title {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      color: var(--color-ink);
+    }
+    .service-card--center .service-card__title { color: var(--color-white); }
+    .service-card__desc {
+      font-size: 0.9375rem;
+      color: var(--color-muted);
+      line-height: 1.6;
+    }
+    .service-card--center .service-card__desc { color: rgba(255,255,255,0.85); }
+    .service-card__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--color-rewe-red);
+      margin-top: auto;
+      transition: gap 180ms;
+    }
+    .service-card--center .service-card__link { color: var(--color-white); }
+    .service-card__link:hover { gap: 0.625rem; }
+
+    /* ─── NEWSLETTER ─────────────────────────────────────────────── */
+    .newsletter {
+      padding: var(--section-pad) 0;
+      background: var(--color-rewe-red);
+      position: relative;
+      overflow: hidden;
+    }
+    .newsletter::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -10%;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.1);
+      pointer-events: none;
+    }
+    .newsletter::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      right: 5%;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.06);
+      pointer-events: none;
+    }
+    .newsletter__inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .newsletter__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      color: var(--color-white);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .newsletter__desc {
+      color: rgba(255,255,255,0.85);
+      font-size: 1rem;
+    }
+    .newsletter__form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+    .newsletter__label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+    }
+    .newsletter__row {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .newsletter__input {
+      flex: 1;
+      height: 52px;
+      padding: 0 1.25rem;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 99px;
+      background: rgba(255,255,255,0.15);
+      color: var(--color-white);
+      font-size: 1rem;
+      transition: border-color 200ms, background 200ms;
+    }
+    .newsletter__input::placeholder { color: rgba(255,255,255,0.6); }
+    .newsletter__input:focus {
+      outline: none;
+      border-color: var(--color-white);
+      background: rgba(255,255,255,0.22);
+    }
+    .newsletter__btn {
+      flex-shrink: 0;
+      height: 52px;
+      padding: 0 1.5rem;
+      background: var(--color-white);
+      color: var(--color-rewe-red);
+      font-weight: 700;
+      border-radius: 99px;
+      font-size: 1rem;
+      transition: transform 180ms, box-shadow 180ms;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .newsletter__btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .newsletter__hint {
+      font-size: 0.8125rem;
+      color: rgba(255,255,255,0.65);
+    }
+    .newsletter__success {
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      color: var(--color-white);
+      font-weight: 600;
+      display: none;
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    .footer {
+      background: var(--color-off-white);
+      border-top: 1.5px solid var(--color-border);
+      padding: 4rem 0 2rem;
+    }
+    .footer__grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .footer__brand-desc {
+      font-size: 0.9375rem;
+      color: var(--color-muted);
+      line-height: 1.7;
+      margin-top: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .footer__social {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .footer__social-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--color-border);
+      color: var(--color-body);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 180ms, color 180ms;
+      cursor: pointer;
+    }
+    .footer__social-btn:hover { background: var(--color-rewe-red); color: var(--color-white); }
+    .footer__col-title {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+    .footer__links { display: flex; flex-direction: column; gap: 0.625rem; }
+    .footer__link {
+      font-size: 0.9375rem;
+      color: var(--color-muted);
+      transition: color 180ms;
+      cursor: pointer;
+    }
+    .footer__link:hover { color: var(--color-rewe-red); }
+    .footer__bottom {
+      border-top: 1.5px solid var(--color-border);
+      padding-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer__copy { font-size: 0.875rem; color: var(--color-muted); }
+    .footer__legal {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .footer__legal-link {
+      font-size: 0.875rem;
+      color: var(--color-muted);
+      transition: color 180ms;
+      cursor: pointer;
+    }
+    .footer__legal-link:hover { color: var(--color-rewe-red); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 1023px) {
+      .nav__links { display: none; }
+      .nav__hamburger { display: flex; }
+      .nav__search { max-width: none; flex: 1; }
+
+      .categories__grid { grid-template-columns: repeat(3, 1fr); }
+      .cat-card--large { grid-column: span 1; }
+
+      .deals__grid { grid-template-columns: repeat(2, 1fr); }
+
+      .services__grid { grid-template-columns: 1fr; }
+      .service-card--center { order: -1; }
+
+      .newsletter__inner { grid-template-columns: 1fr; gap: 2rem; }
+
+      .footer__grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+
+    @media (max-width: 767px) {
+      :root { --nav-height: 64px; }
+
+      .nav__search { display: none; }
+
+      .categories__grid { grid-template-columns: repeat(2, 1fr); }
+
+      .deals__grid {
+        grid-template-columns: repeat(2, minmax(200px, 1fr));
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 1.25rem;
+        padding-bottom: 0.5rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        display: flex;
+        flex-wrap: nowrap;
+      }
+      .deals__grid::-webkit-scrollbar { display: none; }
+      .deal-card {
+        scroll-snap-align: start;
+        min-width: 220px;
+        flex-shrink: 0;
+      }
+
+      .newsletter__row { flex-direction: column; }
+      .newsletter__btn { width: 100%; }
+
+      .footer__grid { grid-template-columns: 1fr; gap: 2rem; }
+      .footer__bottom { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 374px) {
+      .categories__grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SKIP LINK -->
+  <a href="#main-content" class="skip-link">Zum Hauptinhalt springen</a>
+
+  <!-- ═══ NAVIGATION ═══════════════════════════════════════════════ -->
+  <header>
+    <nav class="nav" id="main-nav" role="navigation" aria-label="Hauptnavigation">
+      <div class="container nav__inner">
+        <!-- Logo -->
+        <a href="#" class="nav__logo" aria-label="REWE Startseite">
+          <div class="nav__logo-mark" aria-hidden="true">
+            <svg width="22" height="14" viewBox="0 0 22 14" fill="none">
+              <path d="M1 1h5l3 12L12 1h5l3 12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="nav__logo-text">REWE</span>
+        </a>
+
+        <!-- Search -->
+        <form role="search" class="nav__search" aria-label="Produkte suchen">
+          <label for="nav-search" class="visually-hidden">Produkte suchen</label>
+          <span class="nav__search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </span>
+          <input type="search" id="nav-search" class="nav__search-input" placeholder="Was suchen Sie?" autocomplete="off">
+        </form>
+
+        <!-- Desktop Links -->
+        <ul class="nav__links" role="list">
+          <li><a href="#deals" class="nav__link">Angebote</a></li>
+          <li><a href="#services" class="nav__link">Services</a></li>
+          <li><a href="#newsletter" class="nav__link">Rezepte</a></li>
+          <li><a href="#footer" class="nav__link">Märkte</a></li>
+        </ul>
+
+        <!-- Cart -->
+        <button class="nav__cart" id="cart-btn" aria-label="Warenkorb anzeigen, 0 Artikel">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="nav__cart-badge" id="cart-badge" aria-live="polite">0</span>
+        </button>
+
+        <!-- Hamburger -->
+        <button class="nav__hamburger" id="hamburger-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-overlay">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Nav Overlay -->
+  <div class="nav__mobile-overlay" id="mobile-overlay" role="dialog" aria-modal="true" aria-label="Navigationsmenü">
+    <nav class="nav__mobile-menu">
+      <button class="nav__mobile-close" id="mobile-close" aria-label="Menü schließen">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <a href="#deals" class="nav__mobile-link">Angebote</a>
+      <a href="#categories" class="nav__mobile-link">Kategorien</a>
+      <a href="#services" class="nav__mobile-link">Services</a>
+      <a href="#newsletter" class="nav__mobile-link">Rezepte</a>
+      <a href="#footer" class="nav__mobile-link">Märkte finden</a>
+    </nav>
+  </div>
+
+  <!-- ═══ MAIN ════════════════════════════════════════════════════ -->
+  <main id="main-content">
+
+    <!-- ─── HERO ──────────────────────────────────────────────── -->
+    <section class="hero" aria-label="Willkommen bei REWE">
+      <div id="hero-canvas-mount" aria-hidden="true"></div>
+      <div class="hero__gradient-overlay" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <p class="hero__eyebrow">Frische seit 1927 — REWE</p>
+        <h1 class="hero__headline">Frische, die<br>begeistert.</h1>
+        <p class="hero__sub">Entdecken Sie über 15.000 Produkte – von Obst &amp; Gemüse bis zu Haushaltswaren. Qualität, die Sie schmecken und spüren.</p>
+        <div class="hero__cta-group">
+          <a href="#deals" class="btn btn--primary">
+            Angebote entdecken
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#categories" class="btn btn--outline">Alle Kategorien</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── STRIPE DIVIDER ────────────────────────────────────── -->
+    <div class="stripe-divider" aria-hidden="true"></div>
+
+    <!-- ─── CATEGORIES ────────────────────────────────────────── -->
+    <section class="categories" id="categories" aria-label="Produktkategorien">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Unsere Kategorien</h2>
+          <a href="#" class="section-header__link">
+            Alle anzeigen
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="categories__grid">
+
+          <!-- Large: Obst & Gemüse -->
+          <a href="#" class="cat-card cat-card--large reveal reveal-delay-1" aria-label="Obst und Gemüse Kategorie">
+            <div class="cat-card__icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12"/><path d="M12 6v6l4 2"/><path d="M2 2l4 4"/></svg>
+            </div>
+            <span class="cat-card__name">Obst &amp; Gemüse</span>
+          </a>
+
+          <!-- Large: Fleisch & Wurst -->
+          <a href="#" class="cat-card cat-card--large reveal reveal-delay-2" aria-label="Fleisch und Wurst Kategorie">
+            <div class="cat-card__icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3l7 7-10 10-7-7z"/><path d="M3 21l3-3"/></svg>
+            </div>
+            <span class="cat-card__name">Fleisch &amp; Wurst</span>
+          </a>
+
+          <!-- Large: Getränke -->
+          <a href="#" class="cat-card cat-card--large reveal reveal-delay-3" aria-label="Getränke Kategorie">
+            <div class="cat-card__icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8l1 7H7L8 2z"/><path d="M7 9c0 5 2 8 5 11 3-3 5-6 5-11"/></svg>
+            </div>
+            <span class="cat-card__name">Getränke</span>
+          </a>
+
+          <!-- Regular cards -->
+          <a href="#" class="cat-card reveal reveal-delay-1" aria-label="Milchprodukte Kategorie">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v2l2 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8l2-4V2z"/><path d="M6 8h12"/></svg>
+            </div>
+            <span class="cat-card__name">Milchprodukte</span>
+          </a>
+
+          <a href="#" class="cat-card reveal reveal-delay-2" aria-label="Backwaren Kategorie">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 0 1 6 0v3a3 3 0 0 1-6 0V3z"/><path d="M3 9h18v2a9 9 0 0 1-18 0V9z"/></svg>
+            </div>
+            <span class="cat-card__name">Backwaren</span>
+          </a>
+
+          <a href="#" class="cat-card reveal reveal-delay-3" aria-label="Tiefkühl Kategorie">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <span class="cat-card__name">Tiefkühl</span>
+          </a>
+
+          <a href="#" class="cat-card reveal reveal-delay-4" aria-label="Süßwaren Kategorie">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <span class="cat-card__name">Süßwaren</span>
+          </a>
+
+          <a href="#" class="cat-card reveal reveal-delay-5" aria-label="Haushalt Kategorie">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+            </div>
+            <span class="cat-card__name">Haushalt</span>
+          </a>
+
+          <a href="#" class="cat-card reveal reveal-delay-1" aria-label="Bio und Natur Kategorie">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 22c1.25-1.25 2.5-3.5 2.5-5.5C4.5 11 9 7 14 7s9.5 4 9.5 9.5c0 2-1.25 4.25-2.5 5.5"/><path d="M12 22v-5"/><path d="M12 17c-2.5 0-5-2-5-5"/></svg>
+            </div>
+            <span class="cat-card__name">Bio &amp; Natur</span>
+          </a>
+
+          <!-- Highlight: Alle Angebote -->
+          <a href="#deals" class="cat-card cat-card--highlight reveal reveal-delay-2" aria-label="Alle Angebote anzeigen">
+            <div class="cat-card__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </div>
+            <span class="cat-card__name">Alle Angebote</span>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── STRIPE DIVIDER ────────────────────────────────────── -->
+    <div class="stripe-divider" aria-hidden="true"></div>
+
+    <!-- ─── DEALS ─────────────────────────────────────────────── -->
+    <section class="deals" id="deals" aria-label="Angebote der Woche">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Angebote der Woche</h2>
+          <a href="#" class="section-header__link">
+            Alle Angebote
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="deals__grid" role="list">
+
+          <!-- Deal 1 -->
+          <article class="deal-card reveal reveal-delay-1" role="listitem">
+            <div class="deal-card__img-wrap">
+              <div class="deal-card__img-placeholder" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);" role="img" aria-label="Frische Äpfel Elstar">
+                🍎
+              </div>
+              <div class="deal-card__badge" aria-label="29 Prozent Rabatt">
+                <span class="deal-card__badge-pct">-29%</span>
+                <span>Angebot</span>
+              </div>
+            </div>
+            <div class="deal-card__body">
+              <span class="deal-card__category">Obst &amp; Gemüse</span>
+              <h3 class="deal-card__name">Äpfel Elstar, Klasse I</h3>
+              <p class="deal-card__weight">2 kg Netz, lose</p>
+              <div class="deal-card__prices">
+                <span class="deal-card__old-price">2,79 €</span>
+                <span class="deal-card__new-price">1,99 €</span>
+              </div>
+            </div>
+            <div class="deal-card__footer">
+              <button class="add-to-cart" aria-label="Äpfel Elstar in den Warenkorb legen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                Hinzufügen
+              </button>
+            </div>
+          </article>
+
+          <!-- Deal 2 -->
+          <article class="deal-card reveal reveal-delay-2" role="listitem">
+            <div class="deal-card__img-wrap">
+              <div class="deal-card__img-placeholder" style="background:linear-gradient(135deg,#fff8e1,#ffecb3);" role="img" aria-label="Frische Vollmilch">
+                🥛
+              </div>
+              <div class="deal-card__badge" aria-label="20 Prozent Rabatt">
+                <span class="deal-card__badge-pct">-20%</span>
+                <span>Angebot</span>
+              </div>
+            </div>
+            <div class="deal-card__body">
+              <span class="deal-card__category">Milchprodukte</span>
+              <h3 class="deal-card__name">REWE Bio Vollmilch 3,8%</h3>
+              <p class="deal-card__weight">1 Liter, frisch</p>
+              <div class="deal-card__prices">
+                <span class="deal-card__old-price">1,25 €</span>
+                <span class="deal-card__new-price">0,99 €</span>
+              </div>
+            </div>
+            <div class="deal-card__footer">
+              <button class="add-to-cart" aria-label="REWE Bio Vollmilch in den Warenkorb legen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                Hinzufügen
+              </button>
+            </div>
+          </article>
+
+          <!-- Deal 3 -->
+          <article class="deal-card reveal reveal-delay-3" role="listitem">
+            <div class="deal-card__img-wrap">
+              <div class="deal-card__img-placeholder" style="background:linear-gradient(135deg,#fce4ec,#f8bbd0);" role="img" aria-label="Schweinefilet frisch">
+                🥩
+              </div>
+              <div class="deal-card__badge" aria-label="33 Prozent Rabatt">
+                <span class="deal-card__badge-pct">-33%</span>
+                <span>Angebot</span>
+              </div>
+            </div>
+            <div class="deal-card__body">
+              <span class="deal-card__category">Fleisch &amp; Wurst</span>
+              <h3 class="deal-card__name">Schweinefilet, frisch</h3>
+              <p class="deal-card__weight">ca. 500 g, aus Deutschland</p>
+              <div class="deal-card__prices">
+                <span class="deal-card__old-price">5,99 €</span>
+                <span class="deal-card__new-price">3,99 €</span>
+              </div>
+            </div>
+            <div class="deal-card__footer">
+              <button class="add-to-cart" aria-label="Schweinefilet in den Warenkorb legen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                Hinzufügen
+              </button>
+            </div>
+          </article>
+
+          <!-- Deal 4 -->
+          <article class="deal-card reveal reveal-delay-4" role="listitem">
+            <div class="deal-card__img-wrap">
+              <div class="deal-card__img-placeholder" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);" role="img" aria-label="Mineralwasser Still 6er Pack">
+                💧
+              </div>
+              <div class="deal-card__badge" aria-label="25 Prozent Rabatt">
+                <span class="deal-card__badge-pct">-25%</span>
+                <span>Angebot</span>
+              </div>
+            </div>
+            <div class="deal-card__body">
+              <span class="deal-card__category">Getränke</span>
+              <h3 class="deal-card__name">REWE Mineralwasser Still</h3>
+              <p class="deal-card__weight">6 × 1,5 L, Einweg</p>
+              <div class="deal-card__prices">
+                <span class="deal-card__old-price">3,19 €</span>
+                <span class="deal-card__new-price">2,39 €</span>
+              </div>
+            </div>
+            <div class="deal-card__footer">
+              <button class="add-to-cart" aria-label="Mineralwasser in den Warenkorb legen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                Hinzufügen
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── STRIPE DIVIDER ────────────────────────────────────── -->
+    <div class="stripe-divider" aria-hidden="true"></div>
+
+    <!-- ─── SERVICES ──────────────────────────────────────────── -->
+    <section class="services" id="services" aria-label="Unsere Services">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Mehr als nur einkaufen</h2>
+        </div>
+        <div class="services__grid">
+
+          <a href="#" class="service-card reveal reveal-delay-1">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <h3 class="service-card__title">Lieferservice</h3>
+            <p class="service-card__desc">Frische Lebensmittel direkt zu Ihnen nach Hause. Bestellung bis 23 Uhr, Lieferung am nächsten Tag.</p>
+            <span class="service-card__link" aria-label="Mehr über Lieferservice erfahren">
+              Mehr erfahren
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a href="#" class="service-card service-card--center reveal reveal-delay-2">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h1l1 4-1 4 1 4H3"/><path d="M8 2h1l1 4-1 4 1 4H8"/><path d="M13 2l5 4-5 4V2z"/><path d="M18 14v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6"/></svg>
+            </div>
+            <h3 class="service-card__title">REWE Rezepte</h3>
+            <p class="service-card__desc">Über 5.000 Rezepte für jeden Geschmack. Direkt mit den passenden Zutaten in den Warenkorb — einfach und schnell.</p>
+            <span class="service-card__link" aria-label="Zu den REWE Rezepten">
+              Rezepte entdecken
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+          <a href="#" class="service-card reveal reveal-delay-3">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h3 class="service-card__title">Märkte finden</h3>
+            <p class="service-card__desc">Über 3.700 REWE-Märkte in Deutschland. Finden Sie den nächsten Markt mit Öffnungszeiten und Angeboten.</p>
+            <span class="service-card__link" aria-label="Nächsten REWE Markt finden">
+              Markt finden
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── NEWSLETTER ─────────────────────────────────────────── -->
+    <section class="newsletter" id="newsletter" aria-label="Newsletter anmelden">
+      <div class="container newsletter__inner">
+        <div class="reveal">
+          <h2 class="newsletter__title">Keine Angebote<br>mehr verpassen.</h2>
+          <p class="newsletter__desc">Exklusive Angebote, saisonale Rezepte und REWE-Neuigkeiten direkt in Ihr Postfach.</p>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <form class="newsletter__form" id="newsletter-form" aria-label="Newsletter anmelden" novalidate>
+            <label class="newsletter__label" for="newsletter-email">Ihre E-Mail-Adresse</label>
+            <div class="newsletter__row">
+              <input
+                type="email"
+                id="newsletter-email"
+                name="email"
+                class="newsletter__input"
+                placeholder="ihre@email.de"
+                autocomplete="email"
+                required
+                aria-describedby="newsletter-hint"
+              >
+              <button type="submit" class="newsletter__btn">Anmelden</button>
+            </div>
+            <p id="newsletter-hint" class="newsletter__hint">Mit der Anmeldung stimmen Sie unserer <a href="#" style="color:inherit;text-decoration:underline;">Datenschutzerklärung</a> zu. Abmeldung jederzeit möglich.</p>
+          </form>
+          <div class="newsletter__success" id="newsletter-success" role="alert">
+            ✓ Vielen Dank! Sie sind jetzt für unseren Newsletter angemeldet.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══ FOOTER ═══════════════════════════════════════════════════ -->
+  <footer class="footer" id="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__grid">
+
+        <!-- Brand -->
+        <div>
+          <a href="#" class="nav__logo" aria-label="REWE Startseite" style="margin-bottom:0;">
+            <div class="nav__logo-mark" aria-hidden="true">
+              <svg width="22" height="14" viewBox="0 0 22 14" fill="none"><path d="M1 1h5l3 12L12 1h5l3 12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="nav__logo-text">REWE</span>
+          </a>
+          <p class="footer__brand-desc">Seit 1927 Ihr verlässlicher Partner für frische Lebensmittel und mehr. Qualität aus der Region, für die Region.</p>
+          <div class="footer__social" aria-label="REWE auf Social Media">
+            <a href="#" class="footer__social-btn" aria-label="REWE auf Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#" class="footer__social-btn" aria-label="REWE auf Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <a href="#" class="footer__social-btn" aria-label="REWE auf YouTube">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Unternehmen -->
+        <div>
+          <h3 class="footer__col-title">Unternehmen</h3>
+          <ul class="footer__links">
+            <li><a href="#" class="footer__link">Über REWE</a></li>
+            <li><a href="#" class="footer__link">Karriere</a></li>
+            <li><a href="#" class="footer__link">Presse</a></li>
+            <li><a href="#" class="footer__link">Nachhaltigkeit</a></li>
+            <li><a href="#" class="footer__link">REWE Group</a></li>
+          </ul>
+        </div>
+
+        <!-- Service -->
+        <div>
+          <h3 class="footer__col-title">Service</h3>
+          <ul class="footer__links">
+            <li><a href="#" class="footer__link">Markt finden</a></li>
+            <li><a href="#" class="footer__link">Lieferservice</a></li>
+            <li><a href="#" class="footer__link">REWE Payback</a></li>
+            <li><a href="#" class="footer__link">Rezepte</a></li>
+            <li><a href="#" class="footer__link">REWE App</a></li>
+            <li><a href="#" class="footer__link">Kontakt</a></li>
+          </ul>
+        </div>
+
+        <!-- Rechtliches -->
+        <div>
+          <h3 class="footer__col-title">Rechtliches</h3>
+          <ul class="footer__links">
+            <li><a href="#" class="footer__link">Impressum</a></li>
+            <li><a href="#" class="footer__link">Datenschutz</a></li>
+            <li><a href="#" class="footer__link">Cookie-Einstellungen</a></li>
+            <li><a href="#" class="footer__link">AGB</a></li>
+            <li><a href="#" class="footer__link">Barrierefreiheit</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">© 2026 REWE Markt GmbH. Alle Rechte vorbehalten.</p>
+        <nav class="footer__legal" aria-label="Rechtliche Links">
+          <a href="#" class="footer__legal-link">Impressum</a>
+          <a href="#" class="footer__legal-link">Datenschutz</a>
+          <a href="#" class="footer__legal-link">AGB</a>
+          <a href="#" class="footer__legal-link">Cookie-Einstellungen</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══ JAVASCRIPT ════════════════════════════════════════════════ -->
+  <script>
+    // ─── THREE.JS HERO SCENE ───────────────────────────────────────
+    (function initHeroScene() {
+      const mount = document.getElementById('hero-canvas-mount');
+      if (!mount || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, mount.clientWidth / mount.clientHeight, 0.1, 1000);
+      camera.position.z = 3;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      mount.appendChild(renderer.domElement);
+
+      const geometry = new THREE.IcosahedronGeometry(1.2, 8);
+
+      const material = new THREE.ShaderMaterial({
+        uniforms: {
+          time: { value: 0 },
+          pointLightPos: { value: new THREE.Vector3(0, 0, 5) },
+          color: { value: new THREE.Color(0xe2001a) },
+        },
+        vertexShader: `
+          uniform float time;
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+
+          vec3 mod289v3(vec3 x) { return x - floor(x * (1.0/289.0)) * 289.0; }
+          vec4 mod289v4(vec4 x) { return x - floor(x * (1.0/289.0)) * 289.0; }
+          vec4 permute(vec4 x) { return mod289v4(((x*34.0)+1.0)*x); }
+          vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+          float snoise(vec3 v) {
+            const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+            const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+            vec3 i  = floor(v + dot(v, C.yyy));
+            vec3 x0 = v - i + dot(i, C.xxx);
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min(g.xyz, l.zxy);
+            vec3 i2 = max(g.xyz, l.zxy);
+            vec3 x1 = x0 - i1 + C.xxx;
+            vec3 x2 = x0 - i2 + C.yyy;
+            vec3 x3 = x0 - D.yyy;
+            i = mod289v3(i);
+            vec4 p = permute(permute(permute(
+              i.z + vec4(0.0, i1.z, i2.z, 1.0))
+              + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+              + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+            float n_ = 0.142857142857;
+            vec3 ns = n_ * D.wyz - D.xzx;
+            vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+            vec4 x_ = floor(j * ns.z);
+            vec4 y_ = floor(j - 7.0 * x_);
+            vec4 x = x_ * ns.x + ns.yyyy;
+            vec4 y = y_ * ns.x + ns.yyyy;
+            vec4 h = 1.0 - abs(x) - abs(y);
+            vec4 b0 = vec4(x.xy, y.xy);
+            vec4 b1 = vec4(x.zw, y.zw);
+            vec4 s0 = floor(b0)*2.0+1.0;
+            vec4 s1 = floor(b1)*2.0+1.0;
+            vec4 sh = -step(h, vec4(0.0));
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+            vec3 p0 = vec3(a0.xy, h.x);
+            vec3 p1 = vec3(a0.zw, h.y);
+            vec3 p2 = vec3(a1.xy, h.z);
+            vec3 p3 = vec3(a1.zw, h.w);
+            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+            p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+          }
+
+          void main() {
+            vNormal = normal;
+            vPosition = position;
+            float d = snoise(position * 2.0 + time * 0.5) * 0.2;
+            vec3 newPos = position + normal * d;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(newPos, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 color;
+          uniform vec3 pointLightPos;
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+
+          void main() {
+            vec3 n = normalize(vNormal);
+            vec3 lightDir = normalize(pointLightPos - vPosition);
+            float diffuse = max(dot(n, lightDir), 0.0);
+            float fresnel = pow(1.0 - dot(n, vec3(0.0, 0.0, 1.0)), 2.0);
+            vec3 finalColor = color * diffuse + color * fresnel * 0.6;
+            gl_FragColor = vec4(finalColor, 0.9);
+          }
+        `,
+        wireframe: true,
+        transparent: true,
+      });
+
+      const mesh = new THREE.Mesh(geometry, material);
+      scene.add(mesh);
+
+      const pointLight = new THREE.PointLight(0xffffff, 1, 100);
+      pointLight.position.set(0, 0, 5);
+      scene.add(pointLight);
+
+      let frameId;
+      function animate(t) {
+        material.uniforms.time.value = t * 0.0003;
+        mesh.rotation.y += 0.0006;
+        mesh.rotation.x += 0.0002;
+        renderer.render(scene, camera);
+        frameId = requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = mount.clientWidth / mount.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(mount.clientWidth, mount.clientHeight);
+      }, { passive: true });
+
+      window.addEventListener('mousemove', (e) => {
+        const hero = document.querySelector('.hero');
+        if (!hero) return;
+        const rect = hero.getBoundingClientRect();
+        if (e.clientY > rect.bottom) return;
+        const x = (e.clientX / window.innerWidth) * 2 - 1;
+        const y = -(e.clientY / window.innerHeight) * 2 + 1;
+        const vec = new THREE.Vector3(x, y, 0.5);
+        vec.unproject(camera);
+        const dir = vec.sub(camera.position).normalize();
+        const dist = -camera.position.z / dir.z;
+        const pos = camera.position.clone().add(dir.multiplyScalar(dist));
+        pointLight.position.copy(pos);
+        material.uniforms.pointLightPos.value = pos;
+      }, { passive: true });
+    })();
+
+    // Nav scroll shrink (hero is full-screen, so scrollY > ~80 means past hero top)
+    const nav = document.getElementById('main-nav');
+    function updateNav() {
+      nav.classList.toggle('nav--scrolled', window.scrollY > 60);
+    }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // IntersectionObserver for .reveal
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // Cart counter
+    let cartCount = 0;
+    const cartBtn = document.getElementById('cart-btn');
+    const cartBadge = document.getElementById('cart-badge');
+
+    document.querySelectorAll('.add-to-cart').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cartCount++;
+        cartBadge.textContent = cartCount;
+        cartBadge.classList.add('visible');
+        cartBtn.setAttribute('aria-label', `Warenkorb anzeigen, ${cartCount} Artikel`);
+        cartBadge.style.transform = 'scale(1.5)';
+        setTimeout(() => { cartBadge.style.transform = 'scale(1)'; }, 220);
+
+        // Button feedback
+        const origText = btn.innerHTML;
+        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Hinzugefügt`;
+        btn.style.background = 'var(--color-fresh-green)';
+        setTimeout(() => {
+          btn.innerHTML = origText;
+          btn.style.background = '';
+        }, 1500);
+      });
+    });
+
+    // Mobile nav
+    const hamburger = document.getElementById('hamburger-btn');
+    const mobileOverlay = document.getElementById('mobile-overlay');
+    const mobileClose = document.getElementById('mobile-close');
+
+    function openMobileNav() {
+      mobileOverlay.classList.add('open');
+      hamburger.setAttribute('aria-expanded', 'true');
+      mobileClose.focus();
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMobileNav() {
+      mobileOverlay.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      hamburger.focus();
+      document.body.style.overflow = '';
+    }
+
+    hamburger.addEventListener('click', openMobileNav);
+    mobileClose.addEventListener('click', closeMobileNav);
+    mobileOverlay.addEventListener('click', e => {
+      if (e.target === mobileOverlay) closeMobileNav();
+    });
+
+    // Close mobile nav on link click
+    mobileOverlay.querySelectorAll('.nav__mobile-link').forEach(link => {
+      link.addEventListener('click', closeMobileNav);
+    });
+
+    // Keyboard: Escape closes overlay
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && mobileOverlay.classList.contains('open')) closeMobileNav();
+    });
+
+    // Newsletter form
+    const newsletterForm = document.getElementById('newsletter-form');
+    const newsletterSuccess = document.getElementById('newsletter-success');
+    newsletterForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email');
+      if (!email.validity.valid) {
+        email.focus();
+        return;
+      }
+      newsletterForm.style.display = 'none';
+      newsletterSuccess.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
